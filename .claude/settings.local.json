@@ -38,7 +38,15 @@
       "Bash(curl -s -X POST http://localhost:3000/api/dart/lookup -H 'Content-Type: application/json' -d '{\"ids\":[\"036460\",\"KR-036460\",\"018670\",\"017670\",\"KR-CORP-00126380\",\"KR-NOTREAL\",\"036460.KS\",\"kr-036460\",\"  036460  \"]}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp-r1.json -w 'HTTP %{http_code}\\\\n')",
       "Bash(curl -s -X POST http://localhost:3000/api/notifications/dart -H 'Content-Type: application/json' -d '{\"corpCodes\":[\"KR-036460\",\"036460\",\"KR-CORP-00126380\",\"KR-NOTREAL\"],\"daysBack\":7}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp-r2.json -w 'HTTP %{http_code} %{size_download}b\\\\n')",
       "Bash(kill 1566)",
-      "Bash(rm -f .tmp-r1.json .tmp-r2.json .dev.log)"
+      "Bash(rm -f .tmp-r1.json .tmp-r2.json .dev.log)",
+      "Bash(curl -s -X POST http://localhost:3000/api/notifications/naver -H 'Content-Type: application/json' -d '{\"companies\":[{\"id\":\"KR-036460\",\"name\":\"한국가스공사\"},{\"id\":\"KR-018670\"}],\"display\":15}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp.json -w 'HTTP %{http_code} %{size_download}b in %{time_total}s\\\\n')",
+      "Bash(kill 1622)",
+      "Bash(rm -f .tmp.json .dev.log)",
+      "Bash(curl -s -X POST http://localhost:3000/api/notifications/naver -H 'Content-Type: application/json' -d '{\"companies\":[{\"id\":\"KR-036460\",\"name\":\"한국가스공사\"},{\"id\":\"KR-018670\",\"name\":\"에스케이가스\"}],\"display\":15}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp.json -w 'HTTP %{http_code} %{size_download}b in %{time_total}s\\\\n')",
+      "Bash(curl -s -X POST \"http://localhost:3000/api/_debug/naver\" -H \"Content-Type: application/json; charset=utf-8\" -d '{\"name\":\"한국가스공사\"}')",
+      "Bash(curl -s -X POST \"http://localhost:3000/api/debug/naver\" -H \"Content-Type: application/json; charset=utf-8\" -d '{\"name\":\"한국가스공사\"}')",
+      "Bash(rm -rf app/api/debug)",
+      "Bash(kill 1706)"
     ]
   }
 }
