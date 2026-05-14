@@ -10,6 +10,8 @@ import { FinancialsTable } from "@/components/financials/FinancialsTable";
 import { useWatchlist } from "@/lib/storage/watchlist";
 import { ValueChainTagEditor } from "@/components/tags/ValueChainTagEditor";
 import { TransactionHistoryEditor } from "@/components/transactions/TransactionHistoryEditor";
+import { SelfSnapshotBox } from "@/components/self-snapshot/SelfSnapshotBox";
+import { useSelfCompany } from "@/contexts/CompanyContext";
 
 type FsDiv = "CFS" | "OFS";
 
@@ -109,6 +111,8 @@ function CompanyDetail({
   onToggleFavorite: () => void;
 }) {
   const { company, financials, fetchedAt, warnings } = data;
+  const { selfCompany } = useSelfCompany();
+  const isSelfPage = selfCompany?.id === company.id;
   return (
     <>
       <header className="mb-8">
@@ -166,6 +170,13 @@ function CompanyDetail({
           </div>
         </div>
       </header>
+
+      {isSelfPage && (
+        <SelfSnapshotBox
+          selfCompanyId={company.id}
+          selfCompanyName={company.name}
+        />
+      )}
 
       <div className="mt-3 mb-6">
         <div className="text-xs text-[--color-text-secondary] mb-1.5">

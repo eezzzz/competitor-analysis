@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Home,
   Search,
   Star,
   BarChart3,
@@ -13,12 +12,11 @@ import {
 } from "lucide-react";
 
 const menuItems = [
-  { icon: Home, label: "대시보드", href: "/" },
   { icon: Search, label: "회사 검색", href: "/search" },
   { icon: Star, label: "워치리스트", href: "/watchlist" },
   { icon: BarChart3, label: "Peer 비교", href: "/peer-comparison" },
   { icon: TrendingUp, label: "상대가치평가", href: "/valuation" },
-  { icon: Bell, label: "알림 (Heads-up)", href: "#" },
+  { icon: Bell, label: "알림 (Heads-up)", href: "/notifications" },
   { icon: Settings, label: "설정", href: "#" },
 ];
 

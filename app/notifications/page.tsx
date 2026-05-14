@@ -130,7 +130,11 @@ export default function NotificationsPage() {
     [items, readVersion],
   );
 
-  const watchlistCount = watchlistStorage.getAll().length;
+  // localStorage 접근은 mount 이후로 (SSR/CSR hydration 불일치 방지)
+  const [watchlistCount, setWatchlistCount] = useState<number | null>(null);
+  useEffect(() => {
+    setWatchlistCount(watchlistStorage.getAll().length);
+  }, []);
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6">
@@ -140,12 +144,11 @@ export default function NotificationsPage() {
             알림 (Heads-up)
           </h1>
           <p className="text-sm text-[var(--color-text-secondary)] mt-1">
-            워치리스트 {watchlistCount}개 회사
-            {fetchedAt && (
-              <>
-                {" · "}마지막 갱신: {formatRelativeTime(fetchedAt)}
-              </>
+            {watchlistCount !== null && (
+              <>워치리스트 {watchlistCount}개 회사</>
             )}
+            {watchlistCount !== null && fetchedAt && " · "}
+            {fetchedAt && `마지막 갱신: ${formatRelativeTime(fetchedAt)}`}
             {error && (
               <span className="text-[var(--color-negative)] ml-2">
                 ⚠ {error}
