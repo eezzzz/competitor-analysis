@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(echo \"EXIT_CODE=$?\")",
+      "Bash(npx next *)",
+      "Bash(echo \"TSC_EXIT=$?\")",
+      "Bash(node --experimental-strip-types --no-warnings -e ' *)",
+      "Bash(node --env-file=.env.local --experimental-strip-types --no-warnings -e ' *)",
+      "Bash(DART_API_KEY=febf13f9a758d30fdcd7514859ec6f77e8a1d986 node --experimental-strip-types --no-warnings -e ' *)",
+      "Bash(node -e \"console.log\\(require\\('recharts/package.json'\\).version\\)\")",
+      "Bash(DART_API_KEY=febf13f9a758d30fdcd7514859ec6f77e8a1d986 node --no-warnings -e ' *)",
+      "Bash(node --no-warnings -e ' *)",
+      "Bash(node -e \"console.log\\('cheerio:', require\\('cheerio/package.json'\\).version\\); console.log\\('iconv-lite:', require\\('iconv-lite/package.json'\\).version\\); console.log\\('yahoo-finance2:', require\\('yahoo-finance2/package.json'\\).version\\);\")",
+      "Bash(curl -s -A \"Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/120.0.0.0 Safari/537.36\" \"https://finance.naver.com/item/main.naver?code=018670\" -o /tmp/naver-sk.html)",
+      "Read(//tmp/**)",
+      "Bash(curl -s -A \"Mozilla/5.0\" \"https://api.finance.naver.com/siseJson.naver?symbol=018670&requestType=1&startTime=20200101&endTime=20251231&timeframe=month\")",
+      "Bash(curl -s \"https://ecos.bok.or.kr/api/StatisticSearch/99HI6XUM434BYNINT8BQ/json/kr/1/5/731Y001/D/20241220/20241231/0000001\")",
+      "Bash(echo \"TSC=$?\")",
+      "Bash(kill 1192)",
+      "Bash(rm -f .dev.log .tmp-naver.html)",
+      "Bash(node -e ' *)",
+      "Bash(kill 914)",
+      "Bash(curl -s -o /dev/null -w \"Pretendard CSS: HTTP %{http_code}, %{size_download} bytes\\\\n\" \"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css\")"
+    ]
+  }
+}
