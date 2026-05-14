@@ -22,6 +22,7 @@ import {
 } from "@/lib/valuation/relative-valuation";
 import { exportRelativeValuation } from "@/lib/export/valuation-export";
 import { ValueChainTagBadges } from "@/components/tags/ValueChainTagBadges";
+import { LabelLegend } from "@/components/valuation/LabelLegend";
 
 const METHOD_OPTIONS: Array<{ key: AggregateMethod; label: string }> = [
   { key: "median", label: "중앙값" },
@@ -260,6 +261,8 @@ function ValuationInner() {
           </span>
         </div>
       </header>
+
+      <LabelLegend />
 
       {/* 설정 패널 */}
       <section className="mb-6 rounded-lg border border-border bg-surface p-5 space-y-5">

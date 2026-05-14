@@ -9,6 +9,7 @@ import { RevenueBarChart } from "@/components/charts/RevenueBarChart";
 import { FinancialsTable } from "@/components/financials/FinancialsTable";
 import { useWatchlist } from "@/lib/storage/watchlist";
 import { ValueChainTagEditor } from "@/components/tags/ValueChainTagEditor";
+import { TransactionHistoryEditor } from "@/components/transactions/TransactionHistoryEditor";
 
 type FsDiv = "CFS" | "OFS";
 
@@ -205,6 +206,8 @@ function CompanyDetail({
         </h2>
         <FinancialsTable data={financials} currency={company.currency} />
       </section>
+
+      <TransactionHistoryEditor companyId={company.id} />
 
       {warnings && warnings.length > 0 && (
         <DebugNotes notes={warnings} />
