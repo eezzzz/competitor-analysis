@@ -23,6 +23,15 @@ import {
 import { exportRelativeValuation } from "@/lib/export/valuation-export";
 import { ValueChainTagBadges } from "@/components/tags/ValueChainTagBadges";
 import { LabelLegend } from "@/components/valuation/LabelLegend";
+import { TransactionValuationRow } from "@/components/valuation/TransactionValuationRow";
+import { TransactionDisclaimer } from "@/components/valuation/TransactionDisclaimer";
+import { getTransactionValuations } from "@/lib/valuation/transaction-client";
+import type { TransactionValuationResult } from "@/lib/valuation/transaction-valuation";
+import {
+  fetchValuationCached,
+  getCachedValuation,
+} from "@/lib/valuation/client-fetch";
+import type { ValuationResponse } from "@/lib/types/valuation-api";
 
 const METHOD_OPTIONS: Array<{ key: AggregateMethod; label: string }> = [
   { key: "median", label: "중앙값" },
@@ -440,6 +449,47 @@ function ResultView({
   // target 회사 통화 — 결과의 첫 result에서 추정 (보통 KRW)
   const currency = "KRW";
 
+  // target valuation을 클라이언트 캐시에서 가져옴 (거래 사례 계산용)
+  // 평가 실행 시 서버에서 같은 데이터를 호출했을 가능성이 높아 보통 즉시 hit.
+  // 캐시 miss면 useEffect로 백그라운드 fetch (큐로 처리되므로 안전).
+  const [targetValuation, setTargetValuation] = useState<
+    ValuationResponse | null
+  >(() => getCachedValuation(result.target.id) ?? null);
+
+  useEffect(() => {
+    if (targetValuation && targetValuation.company.id === result.target.id) {
+      return;
+    }
+    const cached = getCachedValuation(result.target.id);
+    if (cached) {
+      setTargetValuation(cached);
+      return;
+    }
+    let cancelled = false;
+    fetchValuationCached(result.target.id)
+      .then((v) => {
+        if (!cancelled) setTargetValuation(v);
+      })
+      .catch(() => {
+        /* 거래 사례 섹션이 안 보이게 될 뿐 */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [result.target.id, targetValuation]);
+
+  // 거래 사례 valuation (5년 이내, target 기준)
+  let txValuations: TransactionValuationResult[] = [];
+  if (targetValuation) {
+    const ev = targetValuation.multiples.current.evComponents;
+    const netDebt =
+      ev.totalDebt + ev.leaseLiabilities - ev.cash - ev.shortTermInvestments;
+    txValuations = getTransactionValuations(result.target.id, {
+      marketCap: ev.marketCap,
+      netDebt,
+    });
+  }
+
   return (
     <>
       <section className="mb-4">
@@ -558,6 +608,25 @@ function ResultView({
                   </tr>
                 );
               })}
+              {txValuations.length > 0 && (
+                <>
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="pt-6 pb-2 px-4 text-xs font-bold uppercase tracking-wider text-text-secondary border-t border-border"
+                    >
+                      지분 거래 사례 ({txValuations.length}건)
+                      <TransactionDisclaimer />
+                    </td>
+                  </tr>
+                  {txValuations.map((tx) => (
+                    <TransactionValuationRow
+                      key={tx.transactionId}
+                      tx={tx}
+                    />
+                  ))}
+                </>
+              )}
             </tbody>
           </table>
         </div>
