@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useSelfCompany } from "@/contexts/CompanyContext";
 import type { Company } from "@/lib/data-sources/types";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 export function Header() {
   const router = useRouter();
@@ -143,22 +144,28 @@ export function Header() {
           )}
         </div>
       </div>
-      <div className="text-sm text-text-secondary">
-        자사:{" "}
-        {!isHydrated ? (
-          <span className="text-text-secondary">로딩 중...</span>
-        ) : selfCompany ? (
-          <Link
-            href="/setup"
-            className="text-text-primary font-bold hover:text-accent"
-          >
-            {selfCompany.name}
-          </Link>
-        ) : (
-          <Link href="/setup" className="text-accent font-bold hover:underline">
-            [등록하기]
-          </Link>
-        )}
+      <div className="flex items-center gap-3">
+        <NotificationBell />
+        <div className="text-sm text-text-secondary">
+          자사:{" "}
+          {!isHydrated ? (
+            <span className="text-text-secondary">로딩 중...</span>
+          ) : selfCompany ? (
+            <Link
+              href="/setup"
+              className="text-text-primary font-bold hover:text-accent"
+            >
+              {selfCompany.name}
+            </Link>
+          ) : (
+            <Link
+              href="/setup"
+              className="text-accent font-bold hover:underline"
+            >
+              [등록하기]
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );
