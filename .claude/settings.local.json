@@ -22,7 +22,23 @@
       "Bash(rm -f .dev.log .tmp-naver.html)",
       "Bash(node -e ' *)",
       "Bash(kill 914)",
-      "Bash(curl -s -o /dev/null -w \"Pretendard CSS: HTTP %{http_code}, %{size_download} bytes\\\\n\" \"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css\")"
+      "Bash(curl -s -o /dev/null -w \"Pretendard CSS: HTTP %{http_code}, %{size_download} bytes\\\\n\" \"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css\")",
+      "Bash(npm run *)",
+      "Bash(curl -s -X POST \"http://localhost:3000/api/notifications/dart\" -H \"Content-Type: application/json\" -d '{\"corpCodes\":[\"00261285\",\"00144164\"],\"daysBack\":30}')",
+      "Bash(taskkill //PID 35012 //F)",
+      "Bash(taskkill //PID 1254 //F)",
+      "Bash(taskkill //PID 5976 //F)",
+      "Bash(rm -f .tmp-resp.json .dev.log)",
+      "Bash(curl -s -X POST \"http://localhost:3000/api/notifications/dart\" -H \"Content-Type: application/json\" -d '{\"corpCodes\":[\"00261285\",\"00144164\"],\"daysBack\":30}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp-resp.json -w \"HTTP %{http_code} %{size_download}b in %{time_total}s\\\\n\")",
+      "Bash(kill 1484)",
+      "Bash(grep -n \"KR-CORP\\\\|KR-\\\\${\\\\|isListed\" lib/data-sources/dart/search.ts)",
+      "Bash(rm -f .dev.log .tmp-r1.json .tmp-r2.json)",
+      "Bash(taskkill //PID 35912 //F)",
+      "Bash(taskkill //PID 1548 //F)",
+      "Bash(curl -s -X POST http://localhost:3000/api/dart/lookup -H 'Content-Type: application/json' -d '{\"ids\":[\"036460\",\"KR-036460\",\"018670\",\"017670\",\"KR-CORP-00126380\",\"KR-NOTREAL\",\"036460.KS\",\"kr-036460\",\"  036460  \"]}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp-r1.json -w 'HTTP %{http_code}\\\\n')",
+      "Bash(curl -s -X POST http://localhost:3000/api/notifications/dart -H 'Content-Type: application/json' -d '{\"corpCodes\":[\"KR-036460\",\"036460\",\"KR-CORP-00126380\",\"KR-NOTREAL\"],\"daysBack\":7}' -o c:/Users/okxtl/Projects/competitor-analysis/.tmp-r2.json -w 'HTTP %{http_code} %{size_download}b\\\\n')",
+      "Bash(kill 1566)",
+      "Bash(rm -f .tmp-r1.json .tmp-r2.json .dev.log)"
     ]
   }
 }
