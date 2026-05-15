@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "exportedAt": "2026-05-15T07:13:02.395Z",
+  "appName": "competitor-analysis",
+  "data": {
+    "watchlist": [
+      {
+        "companyId": "KR-018670",
+        "companyName": "SK가스",
+        "ticker": "018670.KS",
+        "country": "KR",
+        "addedAt": "2026-05-15T01:52:48.873Z"
+      },
+      {
+        "companyId": "KR-047050",
+        "companyName": "포스코인터내셔널",
+        "ticker": "047050.KS",
+        "country": "KR",
+        "addedAt": "2026-05-15T01:53:06.009Z"
+      },
+      {
+        "companyId": "KR-036460",
+        "companyName": "한국가스공사",
+        "ticker": "036460.KS",
+        "country": "KR",
+        "addedAt": "2026-05-15T04:22:42.018Z"
+      },
+      {
+        "companyId": "KR-267290",
+        "companyName": "경동도시가스",
+        "ticker": "267290.KS",
+        "country": "KR",
+        "addedAt": "2026-05-15T04:22:56.711Z"
+      },
+      {
+        "companyId": "KR-CORP-00646495",
+        "companyName": "한화에너지",
+        "country": "KR",
+        "addedAt": "2026-05-15T04:23:35.381Z"
+      }
+    ],
+    "watchlistFilter": [],
+    "companyTags": {
+      "KR-036460": {
+        "valueChain": [
+          "Downstream",
+          "Midstream",
+          "Upstream",
+          "Trading",
+          "Services"
+        ],
+        "updatedAt": "2026-05-15T04:09:07.658Z",
+        "source": "manual"
+      },
+      "KR-018670": {
+        "valueChain": [
+          "Midstream",
+          "Downstream",
+          "Trading"
+        ],
+        "updatedAt": "2026-05-15T04:09:16.226Z",
+        "source": "manual"
+      },
+      "KR-078930": {
+        "valueChain": [
+          "Midstream",
+          "Trading",
+          "Downstream"
+        ],
+        "updatedAt": "2026-05-15T04:12:12.115Z",
+        "source": "manual"
+      },
+      "KR-096770": {
+        "valueChain": [
+          "Upstream",
+          "Midstream",
+          "Downstream",
+          "Trading"
+        ],
+        "updatedAt": "2026-05-15T04:22:28.368Z",
+        "source": "manual"
+      },
+      "KR-CORP-00646495": {
+        "valueChain": [
+          "Midstream"
+        ],
+        "updatedAt": "2026-05-15T04:23:39.214Z",
+        "source": "manual"
+      },
+      "KR-047050": {
+        "valueChain": [
+          "Upstream",
+          "Midstream",
+          "Trading"
+        ],
+        "updatedAt": "2026-05-15T05:44:45.233Z",
+        "source": "manual"
+      }
+    },
+    "transactions": {},
+    "selfCompany": {
+      "id": "KR-018670",
+      "name": "SK가스",
+      "nameEn": "SK GAS LTD",
+      "country": "KR",
+      "ticker": "018670.KS",
+      "currency": "KRW",
+      "isListed": true,
+      "dataSource": "DART"
+    },
+    "notificationsState": {
+      "read": {},
+      "bookmarked": {},
+      "lastViewedAt": "2026-05-15T06:02:57.491Z"
+    },
+    "companyNewsKeywords": {
+      "KR-018670": {
+        "keywords": [
+          "LNG",
+          "발전"
+        ],
+        "mergeWithAliases": false,
+        "updatedAt": "2026-05-15T01:40:41.683Z"
+      },
+      "KR-036460": {
+        "keywords": [
+          "LNG 도입"
+        ],
+        "mergeWithAliases": true,
+        "updatedAt": "2026-05-15T01:41:04.122Z"
+      },
+      "KR-078930": {
+        "keywords": [
+          "LNG",
+          "GS ETS"
+        ],
+        "mergeWithAliases": true,
+        "updatedAt": "2026-05-15T04:12:21.889Z"
+      },
+      "KR-047050": {
+        "keywords": [
+          "LNG",
+          "천연가스",
+          "장기계약",
+          "터미널",
+          "광양"
+        ],
+        "mergeWithAliases": true,
+        "updatedAt": "2026-05-15T05:45:04.912Z"
+      }
+    },
+    "peerGroups": {
+      "pg_471bc015-8c73-4bc6-935b-3f5b2ae0f0fb": {
+        "id": "pg_471bc015-8c73-4bc6-935b-3f5b2ae0f0fb",
+        "name": "LNG 터미널",
+        "companyIds": [
+          "KR-018670",
+          "KR-096770",
+          "KR-047050"
+        ],
+        "createdAt": "2026-05-15T04:07:07.271Z",
+        "updatedAt": "2026-05-15T04:07:07.271Z"
+      }
+    },
+    "watchlistActiveGroup": null,
+    "marketKeywords": {
+      "mk_seed_0_ehpf": {
+        "id": "mk_seed_0_ehpf",
+        "displayName": "Term (장기계약)",
+        "searchTerms": [
+          "LNG 장기도입",
+          "LNG Term",
+          "도입 계약"
+        ],
+        "order": 0,
+        "createdAt": "2026-05-15T04:35:40.883Z",
+        "updatedAt": "2026-05-15T05:58:43.845Z"
+      },
+      "mk_seed_1_t3cx": {
+        "id": "mk_seed_1_t3cx",
+        "displayName": "Spot (현물계약)",
+        "searchTerms": [
+          "LNG 현물",
+          "LNG Spot"
+        ],
+        "order": 1,
+        "createdAt": "2026-05-15T04:35:40.883Z",
+        "updatedAt": "2026-05-15T04:37:17.891Z"
+      },
+      "mk_seed_2_mkvr": {
+        "id": "mk_seed_2_mkvr",
+        "displayName": "JKM 시장",
+        "searchTerms": [
+          "JKM",
+          "Japan Korean Marker",
+          "아시아 LNG",
+          "일본 천연가스",
+          "아시아 천연가스"
+        ],
+        "order": 2,
+        "createdAt": "2026-05-15T04:35:40.883Z",
+        "updatedAt": "2026-05-15T05:58:14.888Z"
+      },
+      "mk_seed_3_v87q": {
+        "id": "mk_seed_3_v87q",
+        "displayName": "HH 시장",
+        "searchTerms": [
+          "HH",
+          "Henry Hub",
+          "미국 LNG",
+          "미국 천연가스",
+          "LNG 수출 터미널"
+        ],
+        "order": 3,
+        "createdAt": "2026-05-15T04:35:40.883Z",
+        "updatedAt": "2026-05-15T05:58:35.125Z"
+      },
+      "mk_1778819884673_5qynbz": {
+        "id": "mk_1778819884673_5qynbz",
+        "displayName": "LNG",
+        "searchTerms": [
+          "LNG",
+          "천연가스"
+        ],
+        "order": 4,
+        "createdAt": "2026-05-15T04:38:04.673Z",
+        "updatedAt": "2026-05-15T04:38:04.673Z"
+      },
+      "mk_1778819904897_ytxdzb": {
+        "id": "mk_1778819904897_ytxdzb",
+        "displayName": "발전",
+        "searchTerms": [
+          "LNG 발전",
+          "자가발전",
+          "구역전기",
+          "집단에너지",
+          "울산",
+          "천연가스 발전",
+          "화력 발전"
+        ],
+        "order": 5,
+        "createdAt": "2026-05-15T04:38:24.897Z",
+        "updatedAt": "2026-05-15T05:59:08.805Z"
+      }
+    },
+    "marketKeywordsSeeded": "true"
+  }
+}

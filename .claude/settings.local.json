@@ -52,7 +52,8 @@
       "Bash(sed -i 's/^const STORAGE_KEY = \"company-tags\"/export const COMPANY_TAGS_KEY = \"company-tags\"/' lib/storage/tags.ts)",
       "Bash(sed -i 's/\\\\bSTORAGE_KEY\\\\b/COMPANY_TAGS_KEY/g' lib/storage/tags.ts)",
       "Bash(sed -i 's/^const KEY = \"transaction-history\"/export const TRANSACTIONS_KEY = \"transaction-history\"/' lib/storage/transactions.ts)",
-      "Bash(node --input-type=module -e ' *)"
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(node -e \"const fs=require\\('fs'\\); const d=JSON.parse\\(fs.readFileSync\\('seed-data.json','utf8'\\)\\); console.log\\('top keys:', Object.keys\\(d\\)\\); console.log\\('version:', d.version, 'appName:', d.appName, 'exportedAt:', d.exportedAt\\); console.log\\('data keys:', Object.keys\\(d.data || {}\\)\\); console.log\\('watchlist len:', \\(d.data?.watchlist || []\\).length\\); console.log\\('companyTags ids:', Object.keys\\(d.data?.companyTags || {}\\).length\\); console.log\\('transactions ids:', Object.keys\\(d.data?.transactions || {}\\).length\\); console.log\\('selfCompany:', d.data?.selfCompany?.name ?? '\\(none\\)'\\); console.log\\('peerGroups ids:', Object.keys\\(d.data?.peerGroups || {}\\).length\\); console.log\\('marketKeywords ids:', Object.keys\\(d.data?.marketKeywords || {}\\).length\\); console.log\\('companyNewsKeywords ids:', Object.keys\\(d.data?.companyNewsKeywords || {}\\).length\\); console.log\\('notificationsState:', d.data?.notificationsState ? 'present' : 'null'\\);\")"
     ]
   }
 }

@@ -162,6 +162,15 @@ export async function importBackup(file: File): Promise<void> {
       "JSON 파싱 실패. 파일이 손상되었거나 형식이 잘못되었습니다.",
     );
   }
+  return importBackupFromObject(parsed);
+}
+
+// 객체 형태로 직접 import — 파일 IO 없는 경로 (예: 시드 데이터 부트스트랩).
+// importBackup과 동일한 검증/적용 로직 사용.
+export function importBackupFromObject(parsed: unknown): void {
+  if (typeof window === "undefined") {
+    throw new Error("importBackupFromObject must run on client");
+  }
   validateBackup(parsed);
   const data = parsed.data;
   writeOrRemove(STORAGE_KEYS.watchlist, data.watchlist);

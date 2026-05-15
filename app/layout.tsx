@@ -3,6 +3,7 @@ import "./globals.css";
 import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 import { CompanyProvider } from "@/contexts/CompanyContext";
+import { SeedBootstrap } from "@/components/seed/SeedBootstrap";
 
 export const metadata: Metadata = {
   title: "경쟁사 분석 도구",
@@ -17,6 +18,7 @@ export default function RootLayout({
   return (
     <html lang="ko" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-canvas text-text-primary">
+        <SeedBootstrap />
         <CompanyProvider>
           <Header />
           <div className="flex flex-1 min-h-0">
