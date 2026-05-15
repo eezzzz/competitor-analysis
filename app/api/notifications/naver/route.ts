@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { fetchNaverNewsForCompanies } from "@/lib/data-sources/naver/news";
 import { loadCorpCodes } from "@/lib/data-sources/dart/corp-code";
 import { normalizeToStockCode } from "@/lib/data-sources/dart/id-mapping";
+import type { CompanyNewsKeywords } from "@/types/news-keywords";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,21 @@ interface CompanyInput {
 interface PostBody {
   companies?: unknown;
   display?: unknown;
+  keywordsMap?: unknown;
+}
+
+function isValidKeywordsMap(
+  x: unknown,
+): x is Record<string, CompanyNewsKeywords> {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+  for (const v of Object.values(x as Record<string, unknown>)) {
+    if (!v || typeof v !== "object") return false;
+    const r = v as Record<string, unknown>;
+    if (!Array.isArray(r.keywords)) return false;
+    if (!r.keywords.every((k) => typeof k === "string")) return false;
+    if (typeof r.mergeWithAliases !== "boolean") return false;
+  }
+  return true;
 }
 
 function isCompanyInput(x: unknown): x is CompanyInput {
@@ -86,7 +102,14 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const items = await fetchNaverNewsForCompanies(companies, { display });
+    const keywordsMap = isValidKeywordsMap(body.keywordsMap)
+      ? body.keywordsMap
+      : undefined;
+
+    const items = await fetchNaverNewsForCompanies(companies, {
+      display,
+      keywordsMap,
+    });
 
     return NextResponse.json({
       items,

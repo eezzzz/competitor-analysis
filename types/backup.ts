@@ -1,6 +1,7 @@
 import type { CompanyTags } from "./tags";
 import type { TransactionRecord } from "./transaction";
 import type { ValueChain } from "./classification";
+import type { CompanyNewsKeywordsMap } from "./news-keywords";
 import type { WatchlistItem } from "@/lib/storage/watchlist";
 import type { NotificationsState } from "@/lib/storage/notifications";
 import type { Company } from "@/lib/data-sources/types";
@@ -27,4 +28,8 @@ export interface BackupData {
   selfCompany: Company | null;
   // lib/storage/notifications.ts — NOTIFICATIONS_STATE_KEY (캐시는 제외)
   notificationsState: NotificationsState | null;
+  // lib/storage/news-keywords.ts — COMPANY_NEWS_KEYWORDS_KEY
+  // (forward-compatible: 이전 v1 백업엔 없을 수 있으므로 validateBackup의
+  //  required 배열에 포함하지 않음. importBackup에서 누락 시 빈 객체로 처리)
+  companyNewsKeywords: CompanyNewsKeywordsMap;
 }

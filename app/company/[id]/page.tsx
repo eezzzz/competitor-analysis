@@ -9,6 +9,7 @@ import { RevenueBarChart } from "@/components/charts/RevenueBarChart";
 import { FinancialsTable } from "@/components/financials/FinancialsTable";
 import { useWatchlist } from "@/lib/storage/watchlist";
 import { ValueChainTagEditor } from "@/components/tags/ValueChainTagEditor";
+import { NewsKeywordsEditor } from "@/components/news-keywords/NewsKeywordsEditor";
 import { TransactionHistoryEditor } from "@/components/transactions/TransactionHistoryEditor";
 import { SelfSnapshotBox } from "@/components/self-snapshot/SelfSnapshotBox";
 import { useSelfCompany } from "@/contexts/CompanyContext";
@@ -178,11 +179,17 @@ function CompanyDetail({
         />
       )}
 
-      <div className="mt-3 mb-6">
-        <div className="text-xs text-[--color-text-secondary] mb-1.5">
-          Value Chain
+      <div className="mt-3 mb-6 space-y-4">
+        <div>
+          <div className="text-xs text-[--color-text-secondary] mb-1.5">
+            Value Chain
+          </div>
+          <ValueChainTagEditor companyId={company.id} />
         </div>
-        <ValueChainTagEditor companyId={company.id} />
+        <NewsKeywordsEditor
+          companyId={company.id}
+          companyName={company.name}
+        />
       </div>
 
       <div className="mb-6 inline-flex rounded-md border border-border overflow-hidden">

@@ -3,6 +3,7 @@ import { WATCHLIST_FILTER_KEY } from "./watchlist-filter";
 import { COMPANY_TAGS_KEY } from "./tags";
 import { TRANSACTIONS_KEY } from "./transactions";
 import { NOTIFICATIONS_STATE_KEY } from "./notifications";
+import { COMPANY_NEWS_KEYWORDS_KEY } from "./news-keywords";
 import { SELF_COMPANY_KEY } from "@/contexts/CompanyContext";
 import {
   BACKUP_SCHEMA_VERSION,
@@ -19,6 +20,7 @@ const STORAGE_KEYS = {
   transactions: TRANSACTIONS_KEY,
   selfCompany: SELF_COMPANY_KEY,
   notificationsState: NOTIFICATIONS_STATE_KEY,
+  companyNewsKeywords: COMPANY_NEWS_KEYWORDS_KEY,
 } as const;
 
 export class BackupValidationError extends Error {
@@ -57,6 +59,7 @@ export function exportBackup(): BackupFile {
     transactions: readJSON(STORAGE_KEYS.transactions, {}),
     selfCompany: readJSON(STORAGE_KEYS.selfCompany, null),
     notificationsState: readJSON(STORAGE_KEYS.notificationsState, null),
+    companyNewsKeywords: readJSON(STORAGE_KEYS.companyNewsKeywords, {}),
   };
   return {
     version: BACKUP_SCHEMA_VERSION,
@@ -138,4 +141,10 @@ export async function importBackup(file: File): Promise<void> {
   writeOrRemove(STORAGE_KEYS.transactions, data.transactions);
   writeOrRemove(STORAGE_KEYS.selfCompany, data.selfCompany);
   writeOrRemove(STORAGE_KEYS.notificationsState, data.notificationsState);
+  // companyNewsKeywords는 forward-compatible — 이전 v1 백업엔 없을 수 있음.
+  // 누락 시 undefined → writeOrRemove가 removeItem 수행.
+  writeOrRemove(
+    STORAGE_KEYS.companyNewsKeywords,
+    data.companyNewsKeywords,
+  );
 }

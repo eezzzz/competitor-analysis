@@ -1,10 +1,16 @@
 import type { NotificationItem } from "@/types/notification";
+import type { CompanyNewsKeywords } from "@/types/news-keywords";
 import { getMatchTokens } from "./name-aliases";
 
 export interface FetchNaverNewsInput {
-  query: string; // 검색어 (보통 회사명)
-  companyId: string; // 매칭할 회사 ID (메타에 저장)
-  companyName: string; // 표시용 회사명 (제목 필터링에 사용)
+  // 검색 쿼리 토큰 — Naver에는 `"A" OR "B"` 형태로 join하여 전달
+  searchTerms: string[];
+  // 응답 title에 포함되어야 통과하는 필터 토큰 (OR 매칭)
+  // 보통 searchTerms 합집합이지만 명시적으로 분리 (검색은 넓게, 필터는 정확하게 가능)
+  filterTokens: string[];
+  // 백워드 호환용 — 표시/메타 라벨
+  companyId: string;
+  companyName: string;
   display?: number; // 결과 수 (기본 20, 최대 100)
 }
 
@@ -39,8 +45,15 @@ export async function fetchNaverNews(
 
   const display = Math.min(input.display ?? 20, 100);
 
-  // 따옴표로 정확 일치 강제
-  const quotedQuery = `"${input.query}"`;
+  // 빈 토큰 방어 — searchTerms가 비면 companyName으로 fallback
+  const terms =
+    input.searchTerms.length > 0 ? input.searchTerms : [input.companyName];
+
+  // 각 토큰은 따옴표 묶기, OR로 join
+  const quotedQuery =
+    terms.length === 1
+      ? `"${terms[0]}"`
+      : terms.map((t) => `"${t}"`).join(" OR ");
 
   const url = new URL("https://openapi.naver.com/v1/search/news.json");
   url.searchParams.set("query", quotedQuery);
@@ -57,7 +70,7 @@ export async function fetchNaverNews(
   if (!res.ok) {
     // eslint-disable-next-line no-console
     console.warn(
-      `Naver API error: ${res.status} for query "${input.query}"`,
+      `Naver API error: ${res.status} for query ${quotedQuery}`,
     );
     return [];
   }
@@ -68,20 +81,26 @@ export async function fetchNaverNews(
   const total = data.items.length;
   const filtered: NotificationItem[] = [];
   for (const raw of data.items) {
-    const item = normalizeNaverItem(raw, input.companyId, input.companyName);
+    const item = normalizeNaverItem(
+      raw,
+      input.companyId,
+      input.companyName,
+      input.filterTokens,
+    );
     if (item) filtered.push(item);
   }
 
   // 노이즈 비율 경고 (완화 후 기준): items가 5건 이상이고 70%+ 떨어지면
-  // 회사명 약칭/별칭이 부족한 신호 — name-aliases.ts에 추가 권고
+  // 회사명 약칭/별칭이 부족한 신호 — name-aliases.ts에 추가하거나
+  // 사용자 키워드 입력 권장
   if (total >= 5) {
     const dropped = total - filtered.length;
     const droppedRate = dropped / total;
     if (droppedRate >= 0.7) {
       // eslint-disable-next-line no-console
       console.warn(
-        `Naver news for "${input.query}": ${dropped}/${total} dropped as noise (>=70%). ` +
-          `Consider adding aliases for this company in name-aliases.ts.`,
+        `Naver news for ${quotedQuery}: ${dropped}/${total} dropped as noise (>=70%). ` +
+          `Consider adding aliases or user keywords.`,
       );
     }
   }
@@ -93,12 +112,15 @@ function normalizeNaverItem(
   item: NaverNewsRawItem,
   companyId: string,
   companyName: string,
+  filterTokens: string[],
 ): NotificationItem | null {
   const title = stripHtml(item.title);
   const description = stripHtml(item.description);
 
-  // 회사명 약칭/별칭 중 하나라도 title에 정확 포함되어야 함 (노이즈 제거)
-  const tokens = getMatchTokens(companyName);
+  // filterTokens 중 하나라도 title에 정확 포함되어야 함 (노이즈 제거).
+  // filterTokens가 비어있으면 getMatchTokens(companyName)으로 fallback.
+  const tokens =
+    filterTokens.length > 0 ? filterTokens : getMatchTokens(companyName);
   const matched = tokens.some((t) => title.includes(t));
   if (!matched) return null;
 
@@ -163,16 +185,57 @@ function hashString(s: string): string {
 }
 
 /**
+ * 회사별 사용자 키워드 + 정적 alias를 종합해서 검색·필터 토큰 산출.
+ * - userKeywords.keywords가 비어있음 → 정적 매핑(getMatchTokens)만 사용 (기존 동작)
+ * - 비어있지 않음 + mergeWithAliases=true → 사용자 키워드 ∪ 정적 매핑
+ * - 비어있지 않음 + mergeWithAliases=false → 사용자 키워드만
+ *
+ * searchTerms vs filterTokens는 현재 동일 집합이지만 함수가 둘을 분리 받음 —
+ * 향후 검색은 넓게 / 필터는 좁게 튜닝 여지 보존.
+ */
+function buildTokens(
+  companyName: string,
+  userKeywords: CompanyNewsKeywords | null | undefined,
+): { searchTerms: string[]; filterTokens: string[] } {
+  const aliasTokens = getMatchTokens(companyName);
+
+  if (!userKeywords || userKeywords.keywords.length === 0) {
+    return { searchTerms: [companyName], filterTokens: aliasTokens };
+  }
+
+  if (userKeywords.mergeWithAliases) {
+    const merged = Array.from(
+      new Set([...userKeywords.keywords, ...aliasTokens]),
+    );
+    return { searchTerms: merged, filterTokens: merged };
+  }
+
+  // merge=false: 사용자 키워드만
+  return {
+    searchTerms: userKeywords.keywords,
+    filterTokens: userKeywords.keywords,
+  };
+}
+
+/**
  * 여러 회사의 뉴스를 한 번에 fetch (워치리스트 통합).
  * 회사별 실패는 console.warn + 빈 배열로 격리.
+ *
+ * keywordsMap: 회사 ID → 사용자 키워드 매핑 (선택). 없으면 정적 alias만 사용.
  */
 export async function fetchNaverNewsForCompanies(
   companies: Array<{ id: string; name: string }>,
-  options?: { display?: number },
+  options?: {
+    display?: number;
+    keywordsMap?: Record<string, CompanyNewsKeywords>;
+  },
 ): Promise<NotificationItem[]> {
-  const promises = companies.map((c) =>
-    fetchNaverNews({
-      query: c.name,
+  const promises = companies.map((c) => {
+    const userKw = options?.keywordsMap?.[c.id];
+    const { searchTerms, filterTokens } = buildTokens(c.name, userKw);
+    return fetchNaverNews({
+      searchTerms,
+      filterTokens,
       companyId: c.id,
       companyName: c.name,
       display: options?.display,
@@ -180,8 +243,8 @@ export async function fetchNaverNewsForCompanies(
       // eslint-disable-next-line no-console
       console.warn(`Failed to fetch Naver news for ${c.name}:`, err);
       return [] as NotificationItem[];
-    }),
-  );
+    });
+  });
 
   const results = await Promise.all(promises);
   return results

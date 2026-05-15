@@ -1,10 +1,12 @@
 import type { NotificationItem } from "@/types/notification";
+import type { CompanyNewsKeywords } from "@/types/news-keywords";
 import { watchlistStorage } from "@/lib/storage/watchlist";
 import {
   getCachedNotifications,
   isCacheFresh,
   saveCachedNotifications,
 } from "@/lib/storage/notifications";
+import { getAllKeywords } from "@/lib/storage/news-keywords";
 
 export interface FetchOptions {
   forceRefresh?: boolean; // 캐시 무시하고 강제 fetch
@@ -63,7 +65,10 @@ export async function fetchAllNotifications(
       errors.push({ source: "dart", message: String(err) });
       return [] as NotificationItem[];
     }),
-    fetchNaverNotifications(watchlistCompanies).catch((err: unknown) => {
+    fetchNaverNotifications(
+      watchlistCompanies,
+      collectKeywordsForCompanies(watchlistCompanies),
+    ).catch((err: unknown) => {
       errors.push({ source: "naver", message: String(err) });
       return [] as NotificationItem[];
     }),
@@ -113,13 +118,33 @@ async function fetchDartNotifications(
   return Array.isArray(data.items) ? (data.items as NotificationItem[]) : [];
 }
 
+/**
+ * 워치리스트 회사들 중 사용자 키워드가 등록된 회사만 추려서 keywordsMap 생성.
+ * localStorage 접근이라 클라이언트 사이드에서만 호출됨 (service.ts 호출처는
+ * 항상 'use client' 컴포넌트).
+ */
+function collectKeywordsForCompanies(
+  companies: Array<{ id: string; name: string }>,
+): Record<string, CompanyNewsKeywords> {
+  const all = getAllKeywords();
+  const map: Record<string, CompanyNewsKeywords> = {};
+  for (const c of companies) {
+    const kw = all[c.id];
+    if (kw && kw.keywords.length > 0) {
+      map[c.id] = kw;
+    }
+  }
+  return map;
+}
+
 async function fetchNaverNotifications(
   companies: Array<{ id: string; name: string }>,
+  keywordsMap: Record<string, CompanyNewsKeywords>,
 ): Promise<NotificationItem[]> {
   const res = await fetch("/api/notifications/naver", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ companies }),
+    body: JSON.stringify({ companies, keywordsMap }),
   });
   if (!res.ok) throw new Error(`Naver API ${res.status}`);
   const data = await res.json();
