@@ -3,6 +3,7 @@ import type { TransactionRecord } from "./transaction";
 import type { ValueChain } from "./classification";
 import type { CompanyNewsKeywordsMap } from "./news-keywords";
 import type { PeerGroupMap } from "./peer-group";
+import type { MarketKeywordMap } from "./market-keyword";
 import type { WatchlistItem } from "@/lib/storage/watchlist";
 import type { NotificationsState } from "@/lib/storage/notifications";
 import type { Company } from "@/lib/data-sources/types";
@@ -38,4 +39,10 @@ export interface BackupData {
   // lib/storage/watchlist-active-group.ts — WATCHLIST_ACTIVE_GROUP_KEY
   // 단순 문자열 (현재 선택된 그룹 ID) 또는 null. forward-compatible.
   watchlistActiveGroup?: string | null;
+  // lib/storage/market-keywords.ts — MARKET_KEYWORDS_KEY (forward-compatible)
+  marketKeywords?: MarketKeywordMap;
+  // lib/storage/market-keywords.ts — MARKET_KEYWORDS_SEEDED_KEY
+  // raw string 'true' 또는 null. import 시 키워드 있으면 'true'로 강제, 없으면 제거.
+  marketKeywordsSeeded?: string | null;
+  // market-news-cache는 6시간 TTL이라 백업 제외 (회사 알림 캐시와 동일 정책)
 }

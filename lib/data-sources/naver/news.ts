@@ -152,6 +152,107 @@ function normalizeNaverItem(
   };
 }
 
+// ============== Raw 검색 (시장 뉴스용) ==============
+// 회사 alias / 토큰 매칭 필터를 거치지 않은 raw 검색.
+// 회사 알림은 "title에 회사명 포함" 필터가 노이즈 제거에 필수지만,
+// 시장 키워드(예: "JKM")는 본문에만 언급되는 경우가 많아 같은 필터를 쓰면
+// 진짜 시장 뉴스가 잘려나가고 동명이인/회사가 남는 역효과 발생.
+// → 시장 도메인에서는 이 raw 함수를 사용.
+
+export interface NaverRawNewsItem {
+  title: string; // HTML stripped
+  description: string; // HTML stripped
+  link: string;
+  originallink: string;
+  pubDate: string; // RFC 822 원본
+  publishedAt: string; // ISO 8601 (RFC 822 변환 실패 시 현재 시각)
+  publisher: string;
+  id: string; // link 기반 안정 해시
+}
+
+export interface NaverRawSearchResult {
+  items: NaverRawNewsItem[];
+  totalAvailable: number; // Naver가 보고한 DB 매칭 총 개수 (참고용)
+}
+
+/**
+ * Naver 뉴스 검색 — 회사 alias/title 필터 적용 안 함.
+ *
+ * @param query 이미 따옴표 묶인 쿼리 (예: `"JKM"` 또는 `"A" OR "B"`)
+ * @param display 결과 수 (기본 30, 최대 100 — Naver API 제한)
+ */
+export async function searchNaverNewsRaw(
+  query: string,
+  display: number = 30,
+): Promise<NaverRawSearchResult> {
+  const clientId = process.env.NAVER_CLIENT_ID;
+  const clientSecret = process.env.NAVER_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error("NAVER_CLIENT_ID or NAVER_CLIENT_SECRET not set");
+  }
+
+  const cappedDisplay = Math.min(Math.max(display, 1), 100);
+
+  const url = new URL("https://openapi.naver.com/v1/search/news.json");
+  url.searchParams.set("query", query);
+  url.searchParams.set("display", String(cappedDisplay));
+  url.searchParams.set("sort", "date");
+
+  const res = await fetch(url.toString(), {
+    headers: {
+      "X-Naver-Client-Id": clientId,
+      "X-Naver-Client-Secret": clientSecret,
+    },
+  });
+  if (!res.ok) {
+    // eslint-disable-next-line no-console
+    console.warn(`Naver raw search error: ${res.status} for ${query}`);
+    return { items: [], totalAvailable: 0 };
+  }
+  const data = (await res.json()) as NaverNewsResponse;
+  if (!Array.isArray(data.items)) {
+    return { items: [], totalAvailable: data?.total ?? 0 };
+  }
+
+  const items: NaverRawNewsItem[] = data.items.map((raw) => {
+    const title = stripHtml(raw.title);
+    const description = stripHtml(raw.description);
+    let publishedAt: string;
+    try {
+      const d = new Date(raw.pubDate);
+      publishedAt = Number.isNaN(d.getTime())
+        ? new Date().toISOString()
+        : d.toISOString();
+    } catch {
+      publishedAt = new Date().toISOString();
+    }
+    const link = raw.originallink || raw.link;
+    return {
+      title,
+      description,
+      link,
+      originallink: raw.originallink,
+      pubDate: raw.pubDate,
+      publishedAt,
+      publisher: extractPublisher(link),
+      id: `naver_${hashString(raw.link)}`,
+    };
+  });
+
+  return { items, totalAvailable: data.total ?? items.length };
+}
+
+/**
+ * searchTerms 배열을 Naver 쿼리 문자열로 변환 (`"A" OR "B"` 형태).
+ * 단일 토큰은 따옴표만 묶음. 공백/빈 문자열은 무시.
+ */
+export function buildNaverQuery(searchTerms: string[]): string {
+  const cleaned = searchTerms.map((t) => t.trim()).filter(Boolean);
+  if (cleaned.length === 0) return "";
+  if (cleaned.length === 1) return `"${cleaned[0]}"`;
+  return cleaned.map((t) => `"${t}"`).join(" OR ");
+}
+
 function stripHtml(html: string): string {
   return html
     .replace(/<[^>]+>/g, "")

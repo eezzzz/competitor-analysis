@@ -6,6 +6,10 @@ import { NOTIFICATIONS_STATE_KEY } from "./notifications";
 import { COMPANY_NEWS_KEYWORDS_KEY } from "./news-keywords";
 import { PEER_GROUPS_KEY } from "./peer-groups";
 import { WATCHLIST_ACTIVE_GROUP_KEY } from "./watchlist-active-group";
+import {
+  MARKET_KEYWORDS_KEY,
+  MARKET_KEYWORDS_SEEDED_KEY,
+} from "./market-keywords";
 import { SELF_COMPANY_KEY } from "@/contexts/CompanyContext";
 import {
   BACKUP_SCHEMA_VERSION,
@@ -25,6 +29,8 @@ const STORAGE_KEYS = {
   companyNewsKeywords: COMPANY_NEWS_KEYWORDS_KEY,
   peerGroups: PEER_GROUPS_KEY,
   watchlistActiveGroup: WATCHLIST_ACTIVE_GROUP_KEY,
+  marketKeywords: MARKET_KEYWORDS_KEY,
+  marketKeywordsSeeded: MARKET_KEYWORDS_SEEDED_KEY,
 } as const;
 
 export class BackupValidationError extends Error {
@@ -81,6 +87,8 @@ export function exportBackup(): BackupFile {
     companyNewsKeywords: readJSON(STORAGE_KEYS.companyNewsKeywords, {}),
     peerGroups: readJSON(STORAGE_KEYS.peerGroups, {}),
     watchlistActiveGroup: readRawString(STORAGE_KEYS.watchlistActiveGroup),
+    marketKeywords: readJSON(STORAGE_KEYS.marketKeywords, {}),
+    marketKeywordsSeeded: readRawString(STORAGE_KEYS.marketKeywordsSeeded),
   };
   return {
     version: BACKUP_SCHEMA_VERSION,
@@ -175,4 +183,24 @@ export async function importBackup(file: File): Promise<void> {
     STORAGE_KEYS.watchlistActiveGroup,
     data.watchlistActiveGroup,
   );
+  // marketKeywords + seeded 플래그 (forward-compatible).
+  // 이전 백업엔 둘 다 없음 → undefined → writeOrRemove가 removeItem.
+  // 그러면 marketKeywordsSeeded도 없는 상태가 되어 다음 방문 시 시드 트리거.
+  writeOrRemove(STORAGE_KEYS.marketKeywords, data.marketKeywords);
+  // seeded 플래그는 import된 키워드 유무에 따라 결정:
+  //  - 키워드가 1개 이상 있으면 강제로 'true' (재시드 방지)
+  //  - 비어있거나 누락이면 백업의 원래 값 따름 (보통 누락 → 제거 → 다음 방문 시 시드)
+  const hasImportedKeywords =
+    data.marketKeywords !== undefined &&
+    data.marketKeywords !== null &&
+    typeof data.marketKeywords === "object" &&
+    Object.keys(data.marketKeywords).length > 0;
+  if (hasImportedKeywords) {
+    writeOrRemoveRawString(STORAGE_KEYS.marketKeywordsSeeded, "true");
+  } else {
+    writeOrRemoveRawString(
+      STORAGE_KEYS.marketKeywordsSeeded,
+      data.marketKeywordsSeeded,
+    );
+  }
 }
