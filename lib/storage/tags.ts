@@ -1,12 +1,12 @@
 import type { ValueChain } from "@/types/classification";
 import type { CompanyTags, CompanyTagsMap } from "@/types/tags";
 
-const STORAGE_KEY = "company-tags";
+export const COMPANY_TAGS_KEY = "company-tags";
 
 function readAll(): CompanyTagsMap {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(COMPANY_TAGS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -21,7 +21,7 @@ function readAll(): CompanyTagsMap {
 function writeAll(map: CompanyTagsMap): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    window.localStorage.setItem(COMPANY_TAGS_KEY, JSON.stringify(map));
   } catch {
     // localStorage 쿼터 초과 등 — 조용히 무시 (검색/표시 기능엔 영향 없음)
   }

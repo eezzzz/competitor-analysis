@@ -3,12 +3,12 @@ import type {
   TransactionRecord,
 } from "@/types/transaction";
 
-const KEY = "transaction-history";
+export const TRANSACTIONS_KEY = "transaction-history";
 
 function readAll(): TransactionMap {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(TRANSACTIONS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -23,7 +23,7 @@ function readAll(): TransactionMap {
 function writeAll(map: TransactionMap): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(map));
+    window.localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(map));
   } catch {
     // 쿼터 초과 등 — 조용히 무시
   }

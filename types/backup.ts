@@ -1,0 +1,30 @@
+import type { CompanyTags } from "./tags";
+import type { TransactionRecord } from "./transaction";
+import type { ValueChain } from "./classification";
+import type { WatchlistItem } from "@/lib/storage/watchlist";
+import type { NotificationsState } from "@/lib/storage/notifications";
+import type { Company } from "@/lib/data-sources/types";
+
+export const BACKUP_SCHEMA_VERSION = 1;
+
+export interface BackupFile {
+  version: number;
+  exportedAt: string; // ISO 8601
+  appName: "competitor-analysis";
+  data: BackupData;
+}
+
+export interface BackupData {
+  // lib/storage/watchlist.ts — WATCHLIST_KEY
+  watchlist: WatchlistItem[];
+  // lib/storage/watchlist-filter.ts — WATCHLIST_FILTER_KEY (빈 배열 = 전체 보기)
+  watchlistFilter: ValueChain[];
+  // lib/storage/tags.ts — COMPANY_TAGS_KEY
+  companyTags: Record<string, CompanyTags>;
+  // lib/storage/transactions.ts — TRANSACTIONS_KEY (TransactionMap)
+  transactions: Record<string, TransactionRecord[]>;
+  // contexts/CompanyContext.tsx — SELF_COMPANY_KEY
+  selfCompany: Company | null;
+  // lib/storage/notifications.ts — NOTIFICATIONS_STATE_KEY (캐시는 제외)
+  notificationsState: NotificationsState | null;
+}

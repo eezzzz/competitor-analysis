@@ -1,7 +1,7 @@
 import type { NotificationItem } from "@/types/notification";
 
 const CACHE_KEY = "notifications-cache";
-const STATE_KEY = "notifications-state";
+export const NOTIFICATIONS_STATE_KEY = "notifications-state";
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6시간
 const RETENTION_DAYS = 90; // 90일 이상 오래된 알림 자동 삭제
@@ -12,7 +12,7 @@ interface NotificationsCache {
   bySource: Partial<Record<NotificationItem["source"], string>>;
 }
 
-interface NotificationsState {
+export interface NotificationsState {
   read: Record<string, string>; // id → readAt (ISO)
   bookmarked: Record<string, string>; // id → bookmarkedAt (ISO)
   lastViewedAt?: string; // 알림 페이지 마지막 방문 시각
@@ -119,7 +119,7 @@ export function clearNotificationsCache(): void {
 function getState(): NotificationsState {
   if (typeof window === "undefined") return { read: {}, bookmarked: {} };
   try {
-    const raw = window.localStorage.getItem(STATE_KEY);
+    const raw = window.localStorage.getItem(NOTIFICATIONS_STATE_KEY);
     if (!raw) return { read: {}, bookmarked: {} };
     const parsed = JSON.parse(raw);
     return {
@@ -135,7 +135,7 @@ function getState(): NotificationsState {
 function saveState(state: NotificationsState): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(NOTIFICATIONS_STATE_KEY, JSON.stringify(state));
   } catch {
     // 무시
   }

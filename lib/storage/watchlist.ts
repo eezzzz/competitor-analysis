@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Company } from "@/lib/data-sources/types";
 
-const STORAGE_KEY = "companyContext.watchlist";
+export const WATCHLIST_KEY = "companyContext.watchlist";
 
 export interface WatchlistItem {
   companyId: string; // "KR-018670"
@@ -16,7 +16,7 @@ export interface WatchlistItem {
 function readFromStorage(): WatchlistItem[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(WATCHLIST_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as WatchlistItem[]) : [];
@@ -27,7 +27,7 @@ function readFromStorage(): WatchlistItem[] {
 
 function writeToStorage(items: WatchlistItem[]): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  window.localStorage.setItem(WATCHLIST_KEY, JSON.stringify(items));
 }
 
 function toItem(c: Company): WatchlistItem {
@@ -80,7 +80,7 @@ export function useWatchlist(): {
     setIsHydrated(true);
 
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== STORAGE_KEY) return;
+      if (e.key !== WATCHLIST_KEY) return;
       try {
         const parsed = e.newValue ? JSON.parse(e.newValue) : [];
         setItems(Array.isArray(parsed) ? parsed : []);

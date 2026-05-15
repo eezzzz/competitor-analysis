@@ -7,6 +7,7 @@ import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
 import { useSelfCompany } from "@/contexts/CompanyContext";
 import type { Company } from "@/lib/data-sources/types";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { BackupMenu } from "@/components/header/BackupMenu";
 
 export function Header() {
   const router = useRouter();
@@ -145,6 +146,7 @@ export function Header() {
         </div>
       </div>
       <div className="flex items-center gap-3">
+        <BackupMenu />
         <NotificationBell />
         <div className="text-sm text-text-secondary">
           자사:{" "}

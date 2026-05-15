@@ -46,7 +46,12 @@
       "Bash(curl -s -X POST \"http://localhost:3000/api/_debug/naver\" -H \"Content-Type: application/json; charset=utf-8\" -d '{\"name\":\"한국가스공사\"}')",
       "Bash(curl -s -X POST \"http://localhost:3000/api/debug/naver\" -H \"Content-Type: application/json; charset=utf-8\" -d '{\"name\":\"한국가스공사\"}')",
       "Bash(rm -rf app/api/debug)",
-      "Bash(kill 1706)"
+      "Bash(kill 1706)",
+      "Bash(sed -i 's/^const KEY = \"watchlist-vc-filter\"/export const WATCHLIST_FILTER_KEY = \"watchlist-vc-filter\"/' lib/storage/watchlist-filter.ts)",
+      "Bash(sed -i 's/\\\\bKEY\\\\b/WATCHLIST_FILTER_KEY/g' lib/storage/watchlist-filter.ts)",
+      "Bash(sed -i 's/^const STORAGE_KEY = \"company-tags\"/export const COMPANY_TAGS_KEY = \"company-tags\"/' lib/storage/tags.ts)",
+      "Bash(sed -i 's/\\\\bSTORAGE_KEY\\\\b/COMPANY_TAGS_KEY/g' lib/storage/tags.ts)",
+      "Bash(sed -i 's/^const KEY = \"transaction-history\"/export const TRANSACTIONS_KEY = \"transaction-history\"/' lib/storage/transactions.ts)"
     ]
   }
 }

@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { Company } from "@/lib/data-sources/types";
 
-const STORAGE_KEY = "companyContext.selfCompany";
+export const SELF_COMPANY_KEY = "companyContext.selfCompany";
 
 interface CompanyContextValue {
   selfCompany: Company | null;
@@ -26,7 +26,7 @@ const CompanyContext = createContext<CompanyContextValue | undefined>(
 function readFromStorage(): Company | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(SELF_COMPANY_KEY);
     return raw ? (JSON.parse(raw) as Company) : null;
   } catch {
     return null;
@@ -42,7 +42,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
     setIsHydrated(true);
 
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) {
+      if (e.key === SELF_COMPANY_KEY) {
         setSelfCompanyState(e.newValue ? JSON.parse(e.newValue) : null);
       }
     };
@@ -53,9 +53,9 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const setSelfCompany = useCallback((company: Company | null) => {
     if (typeof window !== "undefined") {
       if (company) {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(company));
+        window.localStorage.setItem(SELF_COMPANY_KEY, JSON.stringify(company));
       } else {
-        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(SELF_COMPANY_KEY);
       }
     }
     setSelfCompanyState(company);
