@@ -4,6 +4,8 @@ import { COMPANY_TAGS_KEY } from "./tags";
 import { TRANSACTIONS_KEY } from "./transactions";
 import { NOTIFICATIONS_STATE_KEY } from "./notifications";
 import { COMPANY_NEWS_KEYWORDS_KEY } from "./news-keywords";
+import { PEER_GROUPS_KEY } from "./peer-groups";
+import { WATCHLIST_ACTIVE_GROUP_KEY } from "./watchlist-active-group";
 import { SELF_COMPANY_KEY } from "@/contexts/CompanyContext";
 import {
   BACKUP_SCHEMA_VERSION,
@@ -21,6 +23,8 @@ const STORAGE_KEYS = {
   selfCompany: SELF_COMPANY_KEY,
   notificationsState: NOTIFICATIONS_STATE_KEY,
   companyNewsKeywords: COMPANY_NEWS_KEYWORDS_KEY,
+  peerGroups: PEER_GROUPS_KEY,
+  watchlistActiveGroup: WATCHLIST_ACTIVE_GROUP_KEY,
 } as const;
 
 export class BackupValidationError extends Error {
@@ -48,6 +52,21 @@ function writeOrRemove(key: string, value: unknown): void {
   }
 }
 
+// watchlistActiveGroup은 raw string으로 저장됨 (JSON.stringify 안 함).
+// 일반 readJSON/writeOrRemove와 호환되지 않아 전용 헬퍼 사용.
+function readRawString(key: string): string | null {
+  const raw = window.localStorage.getItem(key);
+  return raw && raw.length > 0 ? raw : null;
+}
+
+function writeOrRemoveRawString(key: string, value: string | null | undefined): void {
+  if (value === null || value === undefined || value === "") {
+    window.localStorage.removeItem(key);
+  } else {
+    window.localStorage.setItem(key, value);
+  }
+}
+
 export function exportBackup(): BackupFile {
   if (typeof window === "undefined") {
     throw new Error("exportBackup must run on client");
@@ -60,6 +79,8 @@ export function exportBackup(): BackupFile {
     selfCompany: readJSON(STORAGE_KEYS.selfCompany, null),
     notificationsState: readJSON(STORAGE_KEYS.notificationsState, null),
     companyNewsKeywords: readJSON(STORAGE_KEYS.companyNewsKeywords, {}),
+    peerGroups: readJSON(STORAGE_KEYS.peerGroups, {}),
+    watchlistActiveGroup: readRawString(STORAGE_KEYS.watchlistActiveGroup),
   };
   return {
     version: BACKUP_SCHEMA_VERSION,
@@ -146,5 +167,12 @@ export async function importBackup(file: File): Promise<void> {
   writeOrRemove(
     STORAGE_KEYS.companyNewsKeywords,
     data.companyNewsKeywords,
+  );
+  // peerGroups / watchlistActiveGroup도 forward-compatible — 이전 백업엔 없을 수 있음.
+  writeOrRemove(STORAGE_KEYS.peerGroups, data.peerGroups);
+  // watchlistActiveGroup은 raw string 저장 — 전용 헬퍼로 처리.
+  writeOrRemoveRawString(
+    STORAGE_KEYS.watchlistActiveGroup,
+    data.watchlistActiveGroup,
   );
 }

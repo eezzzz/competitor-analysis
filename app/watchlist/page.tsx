@@ -25,6 +25,13 @@ import {
   ValueChainFilter,
   type ValueChainFilterCounts,
 } from "@/components/watchlist/ValueChainFilter";
+import { WatchlistGroupSelector } from "@/components/peer-groups/WatchlistGroupSelector";
+import { getGroup } from "@/lib/storage/peer-groups";
+import {
+  getActiveGroupId,
+  setActiveGroupId,
+} from "@/lib/storage/watchlist-active-group";
+import type { WatchlistItem } from "@/lib/storage/watchlist";
 import type { ValueChain } from "@/types/classification";
 import {
   getWatchlistFilter,
@@ -36,7 +43,7 @@ const MAX_PEER_COMPARE = 10;
 
 export default function WatchlistPage() {
   const router = useRouter();
-  const { items, isHydrated, remove } = useWatchlist();
+  const { items, isHydrated, add, remove, isInWatchlist } = useWatchlist();
   const { selfCompany } = useSelfCompany();
   const [, force] = useState(0);
 
@@ -44,9 +51,28 @@ export default function WatchlistPage() {
   const [selectedVC, setSelectedVC] = useState<ValueChain[]>([]);
   const [showUntagged, setShowUntagged] = useState(false);
 
+  // 그룹 모드 상태 (null = 전체 워치리스트)
+  const [activeGroupId, setActiveGroupIdState] = useState<string | null>(null);
+
   useEffect(() => {
     setSelectedVC(getWatchlistFilter());
+    setActiveGroupIdState(getActiveGroupId());
   }, []);
+
+  const handleGroupChange = (groupId: string | null) => {
+    setActiveGroupIdState(groupId);
+    setActiveGroupId(groupId);
+  };
+
+  // 활성 그룹 객체 (없거나 삭제됐으면 null)
+  const activeGroup = activeGroupId ? getGroup(activeGroupId) : null;
+  // 활성 그룹 ID가 set돼있는데 그룹이 사라졌다면 자동 해제 (백업 import 후 등)
+  useEffect(() => {
+    if (activeGroupId && !activeGroup) {
+      setActiveGroupId(null);
+      setActiveGroupIdState(null);
+    }
+  }, [activeGroupId, activeGroup]);
 
   const handleVCChange = (vc: ValueChain[]) => {
     setSelectedVC(vc);
@@ -66,15 +92,41 @@ export default function WatchlistPage() {
   // store 변경 구독 — 큐의 상태가 바뀌면 다시 그림
   useEffect(() => subscribeFetchStore(() => force((n) => n + 1)), []);
 
-  // 워치리스트 회사들을 큐에 enqueue (캐시 hit는 즉시 resolve)
+  // 그룹 모드: 그룹 멤버 ID들 (그룹 없으면 빈 배열)
+  const groupCompanyIds = activeGroup?.companyIds ?? [];
+
+  // 표시 source — 그룹 모드면 그룹 멤버, 아니면 워치리스트.
+  // 그룹 멤버 중 워치리스트에 있으면 진짜 WatchlistItem, 없으면 stub.
+  const itemsByCompanyId = new Map(items.map((it) => [it.companyId, it]));
+  const sourceItems: WatchlistItem[] =
+    activeGroup === null
+      ? items
+      : groupCompanyIds.map((id) => {
+          const existing = itemsByCompanyId.get(id);
+          if (existing) return existing;
+          // stub: 캐시된 valuation에서 회사명 우선 추출, 없으면 ID로 fallback
+          const cached = getCachedValuation(id);
+          return {
+            companyId: id,
+            companyName: cached?.company.name ?? id,
+            ticker: cached?.company.ticker,
+            country: cached?.company.country ?? "KR",
+            addedAt: new Date().toISOString(),
+          };
+        });
+
+  // 표시 대상 회사들 모두 큐에 enqueue (캐시 hit는 즉시 resolve)
   useEffect(() => {
     if (!isHydrated) return;
-    for (const it of items) {
+    for (const it of sourceItems) {
       fetchValuationCached(it.companyId).catch(() => {
         /* error는 store에 기록됨 */
       });
     }
-  }, [items, isHydrated]);
+    // sourceItems는 매 렌더 재계산되지만 회사 ID 목록이 변할 때만 의미 있음.
+    // 의존성 단순화: items + groupCompanyIds 변할 때만 트리거.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, isHydrated, activeGroupId]);
 
   const handlePeerCompare = () => {
     if (items.length === 0) return;
@@ -82,7 +134,8 @@ export default function WatchlistPage() {
   };
 
   // store 변경 시 force가 트리거하므로 매 렌더마다 재계산
-  const loadedEntries = items
+  // 그룹 모드면 그룹 회사 기준, 아니면 워치리스트 기준
+  const loadedEntries = sourceItems
     .map((it) => getCachedValuation(it.companyId))
     .filter((x): x is ValuationResponse => x !== undefined);
 
@@ -105,14 +158,21 @@ export default function WatchlistPage() {
     );
   }
 
-  if (items.length === 0) {
+  // 빈 상태: 워치리스트도 비어있고 활성 그룹도 없을 때만 안내
+  if (items.length === 0 && activeGroup === null) {
     return (
       <div className="max-w-4xl mx-auto px-6 py-10">
         <h1 className="text-2xl font-bold mb-1 flex items-center gap-2">
           <Star size={22} className="text-accent" fill="currentColor" />
           워치리스트
         </h1>
-        <p className="text-sm text-text-secondary mb-8">등록된 회사 0개</p>
+        <p className="text-sm text-text-secondary mb-4">등록된 회사 0개</p>
+        <div className="mb-6">
+          <WatchlistGroupSelector
+            activeGroupId={activeGroupId}
+            onGroupChange={handleGroupChange}
+          />
+        </div>
         <div className="rounded-lg border border-border bg-surface p-10 text-center">
           <p className="text-text-secondary mb-4">
             아직 추가된 회사가 없습니다.
@@ -132,9 +192,9 @@ export default function WatchlistPage() {
   }
 
   const exportDisabled = loadedEntries.length === 0;
-  const peerOverLimit = items.length > MAX_PEER_COMPARE;
+  const peerOverLimit = sourceItems.length > MAX_PEER_COMPARE;
 
-  // V/C 카운트 + 미분류 카운트
+  // V/C 카운트 + 미분류 카운트 (sourceItems 기준 — 그룹 모드면 그룹 회사들)
   const { counts, untaggedCount } = (() => {
     const c: ValueChainFilterCounts = {
       Upstream: 0,
@@ -144,7 +204,7 @@ export default function WatchlistPage() {
       Services: 0,
     };
     let untagged = 0;
-    for (const it of items) {
+    for (const it of sourceItems) {
       const vcList = getCompanyTags(it.companyId)?.valueChain ?? [];
       if (vcList.length === 0) {
         untagged++;
@@ -155,14 +215,11 @@ export default function WatchlistPage() {
     return { counts: c, untaggedCount: untagged };
   })();
 
-  // 필터링
-  const filteredItems = items.filter((it) => {
+  // 그룹 모드 + V/C 필터 = AND (sourceItems에 V/C 필터 적용)
+  const filteredItems = sourceItems.filter((it) => {
     const vcList = getCompanyTags(it.companyId)?.valueChain ?? [];
-    // 전체 보기 (필터 미선택)
     if (selectedVC.length === 0 && !showUntagged) return true;
-    // 미분류 선택 + 회사 태그 없음
     if (showUntagged && vcList.length === 0) return true;
-    // 선택된 V/C 중 하나라도 매칭 (OR)
     if (selectedVC.some((vc) => vcList.includes(vc))) return true;
     return false;
   });
@@ -185,6 +242,33 @@ export default function WatchlistPage() {
           )}
         </p>
       </header>
+
+      <div className="mb-6">
+        <WatchlistGroupSelector
+          activeGroupId={activeGroupId}
+          onGroupChange={handleGroupChange}
+        />
+      </div>
+
+      {activeGroup !== null && (
+        <div className="mb-6 px-4 py-3 rounded-md bg-[var(--color-surface)] border border-[var(--color-accent)] text-sm text-[var(--color-text-primary)] flex items-center justify-between gap-3">
+          <div>
+            <span className="font-bold">[{activeGroup.name}]</span> 보는 중 ·{" "}
+            {sourceItems.length}개 회사
+            <span className="text-[var(--color-text-secondary)] ml-1">
+              (워치리스트에 없는 회사 포함)
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleGroupChange(null)}
+            className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-canvas)] transition-colors shrink-0"
+          >
+            <X size={12} />
+            그룹 해제
+          </button>
+        </div>
+      )}
 
       <div className="mb-6">
         <ValueChainFilter
@@ -246,6 +330,21 @@ export default function WatchlistPage() {
             const data = getCachedValuation(it.companyId);
             const state = getCompanyFetchState(it.companyId);
             const error = getCompanyError(it.companyId);
+            const inWatchlist = isInWatchlist(it.companyId);
+
+            // 그룹 모드 별표 토글: 캐시된 Company 정보가 있어야 add 가능
+            const handleToggleWatchlist = () => {
+              if (inWatchlist) {
+                remove(it.companyId);
+              } else if (data?.company) {
+                add(data.company);
+              }
+            };
+            // 별표 활성화 조건: 그룹 모드 + (이미 워치리스트 or 캐시된 Company 존재)
+            const canToggle =
+              activeGroup !== null &&
+              (inWatchlist || data?.company !== undefined);
+
             return (
               <li key={it.companyId}>
                 <WatchlistCard
@@ -257,6 +356,10 @@ export default function WatchlistPage() {
                   onOpen={() => router.push(`/company/${it.companyId}`)}
                   onRemove={() => remove(it.companyId)}
                   onRetry={() => refetchValuation(it.companyId).catch(() => {})}
+                  groupMode={activeGroup !== null}
+                  inWatchlist={inWatchlist}
+                  canToggleWatchlist={canToggle}
+                  onToggleWatchlist={handleToggleWatchlist}
                 />
               </li>
             );
@@ -276,6 +379,10 @@ function WatchlistCard({
   onOpen,
   onRemove,
   onRetry,
+  groupMode,
+  inWatchlist,
+  canToggleWatchlist,
+  onToggleWatchlist,
 }: {
   item: ReturnType<typeof useWatchlist>["items"][number];
   isSelf: boolean;
@@ -285,6 +392,10 @@ function WatchlistCard({
   onOpen: () => void;
   onRemove: () => void;
   onRetry: () => void;
+  groupMode: boolean;
+  inWatchlist: boolean;
+  canToggleWatchlist: boolean;
+  onToggleWatchlist: () => void;
 }) {
   const isQueued = state === "queued";
   const isRunning = state === "running";
@@ -394,18 +505,51 @@ function WatchlistCard({
           </div>
         )}
       </div>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onRemove();
-        }}
-        aria-label="워치리스트에서 제거"
-        title="워치리스트에서 제거"
-        className="shrink-0 p-2 rounded-md text-text-secondary hover:text-negative hover:bg-canvas transition-colors"
-      >
-        <X size={16} />
-      </button>
+      {groupMode ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (canToggleWatchlist) onToggleWatchlist();
+          }}
+          disabled={!canToggleWatchlist}
+          aria-label={
+            inWatchlist ? "워치리스트에서 제거" : "워치리스트에 추가"
+          }
+          title={
+            !canToggleWatchlist
+              ? "회사 정보 로딩 중..."
+              : inWatchlist
+                ? "워치리스트에서 제거"
+                : "워치리스트에 추가"
+          }
+          aria-pressed={inWatchlist}
+          className="shrink-0 p-2 rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <Star
+            size={18}
+            className={
+              inWatchlist
+                ? "text-[var(--color-accent)]"
+                : "text-[var(--color-text-secondary)]"
+            }
+            fill={inWatchlist ? "currentColor" : "none"}
+          />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          aria-label="워치리스트에서 제거"
+          title="워치리스트에서 제거"
+          className="shrink-0 p-2 rounded-md text-text-secondary hover:text-negative hover:bg-canvas transition-colors"
+        >
+          <X size={16} />
+        </button>
+      )}
     </div>
   );
 }

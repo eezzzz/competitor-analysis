@@ -51,7 +51,8 @@
       "Bash(sed -i 's/\\\\bKEY\\\\b/WATCHLIST_FILTER_KEY/g' lib/storage/watchlist-filter.ts)",
       "Bash(sed -i 's/^const STORAGE_KEY = \"company-tags\"/export const COMPANY_TAGS_KEY = \"company-tags\"/' lib/storage/tags.ts)",
       "Bash(sed -i 's/\\\\bSTORAGE_KEY\\\\b/COMPANY_TAGS_KEY/g' lib/storage/tags.ts)",
-      "Bash(sed -i 's/^const KEY = \"transaction-history\"/export const TRANSACTIONS_KEY = \"transaction-history\"/' lib/storage/transactions.ts)"
+      "Bash(sed -i 's/^const KEY = \"transaction-history\"/export const TRANSACTIONS_KEY = \"transaction-history\"/' lib/storage/transactions.ts)",
+      "Bash(node --input-type=module -e ' *)"
     ]
   }
 }

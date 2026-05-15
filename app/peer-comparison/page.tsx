@@ -29,6 +29,7 @@ import {
   subscribeFetchStore,
 } from "@/lib/valuation/client-fetch";
 import { LoadingDots } from "@/components/ui/LoadingDots";
+import { GroupManagerDropdown } from "@/components/peer-groups/GroupManagerDropdown";
 
 const MAX_COMPANIES = 10;
 
@@ -114,6 +115,20 @@ function PeerComparisonInner() {
       return next;
     });
   }, []);
+
+  // 그룹 불러오기 — 현재 선택 완전 교체. MAX_COMPANIES 초과 시 앞에서부터 자름.
+  const loadGroupCompanies = useCallback(
+    (companyIds: string[]) => {
+      const trimmed = companyIds.slice(0, MAX_COMPANIES);
+      setOrder([]);
+      setStubs(new Map());
+      // 비동기 fetch 시작 — addCompanyById가 stub + fetchValuationCached 처리
+      for (const id of trimmed) {
+        addCompanyById(id);
+      }
+    },
+    [addCompanyById],
+  );
 
   const retryCompany = useCallback((id: string) => {
     refetchValuation(id).catch(() => {});
@@ -321,6 +336,10 @@ function PeerComparisonInner() {
               <TrendingUp size={14} />
               이 그룹으로 상대가치평가
             </button>
+            <GroupManagerDropdown
+              selectedCompanyIds={order}
+              onLoadGroup={loadGroupCompanies}
+            />
           </div>
           <span className="text-xs text-text-secondary">
             {order.length} / {MAX_COMPANIES}
